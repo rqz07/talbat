@@ -82,6 +82,13 @@ body{padding-bottom:124px}
 .sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0!important;border-radius:28px 28px 0 0!important;background:var(--card)!important;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .fab{position:fixed;left:18px;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#14a674,#0a5c40);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 22px rgba(14,138,96,.45);cursor:pointer;z-index:30}
 a.x{text-decoration:none;display:inline-block}
+.btn.sm.gh.on{background:var(--pri);color:var(--ptx)}
+details.card>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:'‹';font-size:22px;color:var(--mut);transition:transform .2s}
+details.card[open]>summary::after{transform:rotate(-90deg)}
+details.card[open]>summary{margin-bottom:12px}
+.sdesc{font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
 .tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(127,127,127,.15);color:var(--mut);margin-top:4px}
 .tg.o{background:rgba(217,130,43,.16);color:var(--owe)}.tg.g{background:rgba(14,138,96,.16);color:var(--pri)}
 </style>
@@ -96,7 +103,7 @@ a.x{text-decoration:none;display:inline-block}
 <section id="t-add" class="hide ov"><div class="sheet card">
   <div style="display:flex;justify-content:space-between;align-items:center"><div class="ttl" id="fTtl">طلب جديد</div><button class="x" id="addClose" style="font-size:20px">✕</button></div>
   <label for="fSender">المرسل</label><select id="fSender"></select>
-  <label for="fMode">طريقة التحصيل</label><select id="fMode"><option value="me">استلام كامل المبلغ</option><option value="fee">استلام رسوم التوصيل فقط</option><option value="snd">خصم التوصيل من رصيد المرسل</option><option value="adv">دفع نيابة عن المرسل (مشتريات / سلفة)</option></select>
+  <label for="fMode">طريقة التحصيل</label><select id="fMode"><option value="me">استلام كامل المبلغ</option><option value="fee">استلام رسوم التوصيل فقط</option><option value="snd">خصم التوصيل من رصيد المرسل</option><option value="adv">دفع نيابة عن المرسل (مشتريات / سلفة)</option><option value="man">تحصيل مخصص (تحدد الأثر بنفسك)</option></select>
   <div id="modeNote" class="s" style="line-height:1.7"></div>
   <div class="row2">
     <div><label for="fFrom">من</label><input id="fFrom" list="places" placeholder="حي..." autocomplete="off"></div>
@@ -105,15 +112,16 @@ a.x{text-decoration:none;display:inline-block}
   <label for="fLink">رابط موقع العميل (خرائط جوجل)</label>
   <div class="add"><input id="fLink" placeholder="الصق الرابط أو الإحداثيات" autocomplete="off"><button class="btn sm gh" id="lkPaste" style="padding:0 16px">📋</button></div><div id="linkSt" class="s"></div>
   <datalist id="places"></datalist>
-  <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="btn sm gh" id="mapBtn">🗺️ تحديد من الخريطة</button><button class="btn sm gh" id="quoteBtn">📤 عرض سعر</button></div>
+  <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="btn sm gh" id="mapBtn">🗺️ تحديد من الخريطة</button><button class="btn sm gh" id="quoteBtn">📤 عرض سعر</button><button class="btn sm gh" id="saveLoc">📌 حفظ موقع المرسل كافتراضي</button></div>
   <div id="hint" class="s" style="line-height:1.9"></div>
+  <div class="btns" style="justify-content:flex-start"><button class="btn sm gh" id="pctBtn">➕ زيادة 20%</button></div>
   <label for="fNote">ملاحظات</label><input id="fNote" placeholder="اختياري" autocomplete="off">
   <label for="fDate">تاريخ الطلب</label><input id="fDate" type="date">
   <div class="row2">
     <div><label for="fTotal" id="lbTotal">قيمة الطلب (شامل التوصيل)</label><input id="fTotal" type="number" inputmode="decimal"></div>
     <div><label for="fFee" id="lbFee">قيمة التوصيل</label><input id="fFee" type="number" inputmode="decimal"></div>
   </div>
-  <div id="waitRow"><label for="fWait">دقائق الانتظار (اختياري)</label><input id="fWait" type="number" inputmode="numeric" placeholder="0"></div>
+  <div id="manRow" class="hide"><label for="fCe">أثر الطلب على رصيد المرسل</label><div class="seg"><button data-sg="1" class="on">له عندي (+)</button><button data-sg="-1">عليه لي (−)</button></div><input id="fCe" type="number" inputmode="decimal" placeholder="المبلغ"></div>
   <div id="srRow" class="hide"><label for="fSr">المبلغ الذي استلمه المرسل مباشرة من العميل</label><input id="fSr" type="number" inputmode="decimal"></div>
   <div id="chips" class="btns" style="justify-content:flex-start;align-items:center"></div>
   <div class="prev"><span>حقي: <b id="pFee">0</b></span><span>على حساب المرسل: <b id="pSend">0</b></span></div>
@@ -135,24 +143,28 @@ a.x{text-decoration:none;display:inline-block}
 </section>
 
 <section id="t-more" class="hide">
-  <div class="card"><div class="ttl">المظهر</div><div class="seg"><button data-th="auto">تلقائي</button><button data-th="light">☀️ فاتح</button><button data-th="dark">🌙 داكن</button></div></div>
-  <div class="card"><div class="ttl">التسعيرة (لاقتراح قيمة التوصيل)</div><div class="s" style="line-height:1.7">المعادلة: سعر الفتح + (الكيلومترات الزائدة عن المشمولة × سعر الكيلو)، ولا يقل عن الحد الأدنى. اتركها صفر إذا ما تبغى اقتراح.</div>
-    <div class="row2"><div><label for="prB">سعر الفتح (ر.س)</label><input id="prB" type="number" inputmode="decimal"></div><div><label for="prK">سعر الكيلو (ر.س)</label><input id="prK" type="number" inputmode="decimal"></div></div>
-    <div class="row2"><div><label for="prF">كم كيلو مشمول بسعر الفتح</label><input id="prF" type="number" inputmode="decimal"></div><div><label for="prM">الحد الأدنى (ر.س)</label><input id="prM" type="number" inputmode="decimal"></div></div>
-    <label for="prR">التقريب</label><select id="prR"><option value="1">لأقرب ريال</option><option value="5">لأقرب 5 ريال</option><option value="10">لأقرب 10 ريال</option></select><div class="s" style="margin-top:12px;font-weight:700">رسوم الانتظار</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="prWF">مجاني (دقيقة)</label><input id="prWF" type="number" inputmode="decimal"></div><div><label for="prWS">كل (دقيقة)</label><input id="prWS" type="number" inputmode="decimal"></div><div><label for="prWP">السعر (ر.س)</label><input id="prWP" type="number" inputmode="decimal"></div></div>
-    <div class="s" style="line-height:1.7">مثال: 10 مجاني، كل 5 دقائق، 5 ريال ← الانتظار 17 دقيقة = 10 ر.س (تُحسب كل فترة بدأت كاملة).</div>
-    <div class="s" id="prHint" style="margin-top:10px;line-height:1.7"></div><button class="btn" id="prSave">حفظ التسعيرة</button></div>
-  <div class="card"><div class="ttl">هدف الأرباح الشهري</div><div class="s">اختياري، يظهر شريط التقدم في الرئيسية. اتركه فارغاً لإخفائه.</div><div class="add" style="margin-top:10px"><input id="gIn" type="number" inputmode="decimal" placeholder="مثلاً 1500"><button class="btn" id="gSave">حفظ</button></div></div>
-  <div class="card"><div class="ttl">المصروفات</div>
+  <details class="card" open><summary><div><div>💰 التسعيرة</div><div class="sdesc">اقتراح قيمة التوصيل حسب المسافة</div></div></summary>
+    <div class="s" style="line-height:1.7;margin:0 0 4px">الافتراضي: فتح 10 ر.س + كل كيلو زيادة 2 ر.س، وبحد أدنى 11 ر.س. عدّلها كما تحب.</div>
+    <div class="row2"><div><label for="prB">سعر الفتح (ر.س)</label><input id="prB" type="number" inputmode="decimal"></div><div><label for="prK">سعر الكيلو الزائد (ر.س)</label><input id="prK" type="number" inputmode="decimal"></div></div>
+    <div class="row2"><div><label for="prM">الحد الأدنى (ر.س)</label><input id="prM" type="number" inputmode="decimal"></div><div><label for="prF">كم كيلو مشمول (اختياري)</label><input id="prF" type="number" inputmode="decimal"></div></div>
+    <div class="row2"><div><label for="prP">نسبة الزيادة الاختيارية (%)</label><input id="prP" type="number" inputmode="decimal"></div><div><label for="prR">التقريب</label><select id="prR"><option value="1">لأقرب ريال</option><option value="5">لأقرب 5 ريال</option><option value="10">لأقرب 10 ريال</option></select></div></div>
+    <div class="s" style="line-height:1.7;margin-top:8px">زر «➕ زيادة %» يظهر في نافذة الطلب لتفعيل الزيادة عند الحاجة (وقت الذروة، الليل، الجو السيئ).</div>
+    <div class="s" id="prHint" style="margin-top:8px;line-height:1.7"></div>
+    <button class="btn" id="prSave">حفظ التسعيرة</button><button class="btn gh" id="prReset">استعادة الافتراضي</button></details>
+  <details class="card"><summary><div><div>🎯 هدف الأرباح الشهري</div><div class="sdesc">شريط تقدم في الرئيسية</div></div></summary>
+    <div class="s">اختياري. اتركه فارغاً لإخفاء الشريط.</div><div class="add" style="margin-top:10px"><input id="gIn" type="number" inputmode="decimal" placeholder="مثلاً 1500"><button class="btn" id="gSave">حفظ</button></div></details>
+  <details class="card"><summary><div><div>🧾 المصروفات</div><div class="sdesc">بنزين وصيانة وغيرها، لحساب صافي ربحك</div></div></summary>
     <div class="row2"><input id="xAmt" type="number" inputmode="decimal" placeholder="المبلغ"><input id="xNote" placeholder="مثلاً: بنزين" autocomplete="off"></div>
     <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="btn sm gh" data-xn="بنزين">⛽ بنزين</button><button class="btn sm gh" data-xn="صيانة">🔧 صيانة</button><button class="btn sm gh" data-xn="غسيل">🧼 غسيل</button><button class="btn sm gh" data-xn="أكل وشرب">🍔 أكل</button></div>
-    <button class="btn" id="addX">إضافة مصروف</button><div id="exList"></div></div>
-  <div class="card"><div class="ttl">القفل بالرقم السري</div><div class="s" id="pinSt"></div>
-    <div class="btns" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" id="setPin">تعيين / تغيير</button><button class="btn sm gh" id="delPin">إلغاء القفل</button></div>
-    <div class="s">قفل بسيط يمنع الفضول، وليس تشفيراً كاملاً للبيانات.</div></div>
-  <div class="card"><div class="ttl">نسخ احتياطي</div><div class="s">بياناتك محفوظة في هذا المتصفح فقط. انسخها احتياطاً من وقت لآخر، واستخدمها لنقل البيانات لجوال آخر.</div>
-    <div class="btns" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" id="bkE">نسخ البيانات</button><button class="btn sm gh" id="bkI">استرجاع</button></div></div>
+    <button class="btn" id="addX">إضافة مصروف</button><div id="exList"></div></details>
+  <details class="card"><summary><div><div>🎨 المظهر</div><div class="sdesc">تلقائي أو فاتح أو داكن</div></div></summary>
+    <div class="seg"><button data-th="auto">تلقائي</button><button data-th="light">☀️ فاتح</button><button data-th="dark">🌙 داكن</button></div></details>
+  <details class="card"><summary><div><div>🔒 القفل بالرقم السري</div><div class="sdesc" id="pinSt"></div></div></summary>
+    <div class="btns" style="justify-content:flex-start"><button class="btn sm" id="setPin">تعيين / تغيير</button><button class="btn sm gh" id="delPin">إلغاء القفل</button></div>
+    <div class="s">قفل بسيط يمنع الفضول، وليس تشفيراً كاملاً للبيانات.</div></details>
+  <details class="card"><summary><div><div>💾 النسخ الاحتياطي</div><div class="sdesc">حماية بياناتك ونقلها لجوال آخر</div></div></summary>
+    <div class="s">بياناتك محفوظة في هذا المتصفح فقط. انسخها احتياطاً من وقت لآخر، واستخدمها لنقل البيانات لجوال آخر.</div>
+    <div class="btns" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" id="bkE">نسخ البيانات</button><button class="btn sm gh" id="bkI">استرجاع</button></div></details>
 </section>
 
 <nav>
@@ -173,7 +185,7 @@ a.x{text-decoration:none;display:inline-block}
   <div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;gap:8px;align-items:center"><button class="x" id="mapClose" style="font-size:15px">✕</button><input id="mapQ" placeholder="ابحث عن حي أو مكان" style="flex:1"><button class="btn sm" id="mapGo">بحث</button></div>
   <div class="seg" style="margin:0 12px 8px"><button data-mp="a" class="on">📍 من (الاستلام)</button><button data-mp="b">🏁 إلى (التسليم)</button></div>
   <div id="map" style="flex:1;min-height:200px"></div>
-  <div class="card" style="margin:0;border-radius:26px 26px 0 0;background:var(--card);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))"><div id="mapInfo" class="s" style="margin:0 0 10px;line-height:1.8">اضغط على الخريطة لتحديد النقطة</div><div class="btns" style="justify-content:space-between"><button class="btn sm gh" id="mapMe">📡 موقعي</button><button class="btn sm" id="mapOk">اعتماد</button></div></div>
+  <div class="card" style="margin:0;border-radius:26px 26px 0 0;background:var(--card);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))"><label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;color:var(--tx)"><input type="checkbox" id="mapDef" style="width:auto"> اجعل نقطة (أ) موقعاً افتراضياً لهذا المرسل</label><div id="mapInfo" class="s" style="margin:0 0 10px;line-height:1.8">اضغط على الخريطة لتحديد النقطة</div><div class="btns" style="justify-content:space-between"><button class="btn sm gh" id="mapMe">📡 موقعي</button><button class="btn sm" id="mapOk">اعتماد</button></div></div>
 </div>
 <div id="payM" class="hide" style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center">
   <div class="card" style="width:100%;max-width:560px;margin:0;border-radius:28px 28px 0 0;background:var(--card);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))">
@@ -188,7 +200,7 @@ a.x{text-decoration:none;display:inline-block}
 <script>
 const K='delivery_v2',PK='delivery_pin';
 let D={senders:[],orders:[],pays:[],exp:[]},PIN='',period='day',editId=null,stN=null;
-const norm=()=>{['senders','orders','pays','exp'].forEach(k=>D[k]=D[k]||[]);D.goal=D.goal||0;D.dev=D.dev||'';D.sloc=D.sloc||{};D.price=D.price||{base:0,km:0,round:1}};
+const norm=()=>{['senders','orders','pays','exp'].forEach(k=>D[k]=D[k]||[]);D.goal=D.goal||0;D.dev=D.dev||'';D.sloc=D.sloc||{};if(!D.price||D.price.v!==2)D.price={v:2,base:10,km:2,free:0,min:11,pct:20,round:1}};
 try{const r=localStorage.getItem(K);if(r)D=JSON.parse(r);PIN=localStorage.getItem(PK)||''}catch(e){}
 norm();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
@@ -202,10 +214,10 @@ const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 const dayLbl=d=>{const df=Math.round((sod(d)-sod(new Date()))/864e5);return (df===0?'اليوم':df===-1?'أمس':df===1?'بكرة':WD[new Date(d).getDay()])+' · '+dm(d)};
 const hs=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
-const odesc=o=>(o.mode==='adv'?'دفعت نيابة عنه '+fmt(o.total)+(o.fee>0?' · رسوم '+fmt(o.fee):''):(o.total>0?'الطلب '+fmt(o.total)+' · ':'')+'توصيل '+fmt(o.fee))+(o.wait>0?' · ⏱️ انتظار '+o.wait+' د':'');
-const eff=o=>o.mode==='adv'?-(o.total+o.fee):o.mode==='fee'?0:o.mode==='snd'?-o.fee:o.mode==='cus'?(o.total-o.fee)-(o.sr||0):o.total-o.fee;
-const rec=o=>o.mode==='adv'?0:o.mode==='fee'?o.fee:o.mode==='snd'?0:o.mode==='cus'?o.total-(o.sr||0):o.total;
-const MN={fee:'استلام رسوم التوصيل فقط',snd:'خصم التوصيل من رصيد المرسل',cus:'دفع مخصص (جزء للمرسل مباشرة)',adv:'دفع نيابة عن المرسل (مشتريات/سلفة)'};
+const odesc=o=>o.mode==='adv'?'دفعت نيابة عنه '+fmt(o.total)+(o.fee>0?' · رسوم '+fmt(o.fee):''):o.mode==='man'?(o.total>0?'مستلم '+fmt(o.total)+' · ':'')+'توصيل '+fmt(o.fee):(o.total>0?'الطلب '+fmt(o.total)+' · ':'')+'توصيل '+fmt(o.fee);
+const eff=o=>o.mode==='man'?(o.ce||0):o.mode==='adv'?-(o.total+o.fee):o.mode==='fee'?0:o.mode==='snd'?-o.fee:o.mode==='cus'?(o.total-o.fee)-(o.sr||0):o.total-o.fee;
+const rec=o=>o.mode==='man'?o.total:o.mode==='adv'?0:o.mode==='fee'?o.fee:o.mode==='snd'?0:o.mode==='cus'?o.total-(o.sr||0):o.total;
+const MN={fee:'استلام رسوم التوصيل فقط',snd:'خصم التوصيل من رصيد المرسل',cus:'دفع مخصص (جزء للمرسل مباشرة)',adv:'دفع نيابة عن المرسل (مشتريات/سلفة)',man:'تحصيل مخصص'};
 const bal=n=>Math.round((sum(D.orders.filter(o=>o.sender===n),eff)-sum(D.pays.filter(p=>p.sender===n),p=>p.amount))*100)/100;
 const allNames=()=>[...new Set([...D.senders,...D.orders.map(o=>o.sender)])];
 const age=n=>{if(bal(n)<=0)return '';const ps=D.pays.filter(p=>p.sender===n),os=D.orders.filter(o=>o.sender===n);
@@ -215,6 +227,13 @@ const age=n=>{if(bal(n)<=0)return '';const ps=D.pays.filter(p=>p.sender===n),os=
 function keyOf(d){const x=sod(d);if(period==='week')x.setDate(x.getDate()-((x.getDay()+1)%7));if(period==='month')x.setDate(1);return x}
 function labelOf(x){if(period==='day')return dm(x);if(period==='month')return x.getFullYear()+'/'+(x.getMonth()+1);const e=new Date(x);e.setDate(e.getDate()+6);return dm(x)+' - '+dm(e)}
 
+function lineChart(days){const W=320,H=150,px=22,top=26,bot=26,n=days.length,mx=Math.max(...days.map(d=>d.v),1);
+  const pts=days.map((d,i)=>[W-px-i*(W-2*px)/(n-1),top+(H-top-bot)*(1-d.v/mx)]);
+  let ds='M'+pts[0][0]+','+pts[0][1];for(let i=1;i<n;i++){const a=pts[i-1],b=pts[i],cx=(a[0]+b[0])/2;ds+=` C${cx},${a[1]} ${cx},${b[1]} ${b[0]},${b[1]}`}
+  const area=ds+` L${pts[n-1][0]},${H-bot} L${pts[0][0]},${H-bot} Z`,best=days.reduce((a,d,i)=>d.v>days[a].v?i:a,0);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pri);stop-opacity:.38"/><stop offset="1" style="stop-color:var(--pri);stop-opacity:0"/></linearGradient></defs>
+  <path d="${area}" fill="url(#lg)"/><path d="${ds}" fill="none" style="stroke:var(--pri)" stroke-width="3" stroke-linecap="round"/>
+  ${pts.map((p,i)=>{const hi=i===best&&days[i].v>0;return `<circle cx="${p[0]}" cy="${p[1]}" r="${hi?5.5:3.5}" style="fill:${hi?'var(--pri)':'var(--card)'};stroke:var(--pri)" stroke-width="2"/>${days[i].v?`<text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--tx)">${Math.round(days[i].v)}</text>`:''}<text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${days[i].l}</text>`}).join('')}</svg>`}
 function renderHome(){
   const t0=sod(new Date()),tm=new Date(t0);tm.setDate(tm.getDate()+1);
   const wk=new Date(t0);wk.setDate(wk.getDate()-((wk.getDay()+1)%7));
@@ -238,7 +257,7 @@ function renderHome(){
     ${D.goal>0?`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ttl" style="margin:0">هدف الشهر</span><span class="s" style="margin:0">${fmt(P[2][1].f)} من ${fmt(D.goal)}</span></div><div style="height:10px;border-radius:6px;background:var(--bg);margin-top:10px;overflow:hidden"><div style="height:100%;width:${Math.min(100,P[2][1].f/D.goal*100)}%;background:linear-gradient(90deg,var(--pri),#14a674)"></div></div></div>`:''}
     <div class="g2"><div class="mini"><div class="l">المستحق للمرسلين</div><div class="v" style="color:var(--owe)">${fmt(owe)}</div></div>
     <div class="mini"><div class="l">إجمالي المقبوضات</div><div class="v">${fmt(all)}</div></div>${recv>0?`<div class="mini" style="grid-column:span 2"><div class="l">مستحقاتي عند المرسلين</div><div class="v" style="color:var(--pri)">${fmt(recv)}</div></div>`:''}</div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="ttl" style="margin:0">أرباح آخر 7 أيام</span><div class="seg" style="margin:0;width:160px"><button data-cm="bars" class="${CM==='bars'?'on':''}">أعمدة</button><button data-cm="cards" class="${CM==='cards'?'on':''}">بطاقات</button></div></div>${CM==='cards'?`<div class="dcs">${days.map(d=>`<div class="dc${d.v===mx&&d.v>0?' top':''}"><div class="s" style="margin:0">${d.w}</div><div class="s" style="margin:0">${d.d}</div><div class="n" style="margin:6px 0 2px;font-size:15px">${fmt(d.v)}</div><div class="s" style="margin:0">${d.n} طلب</div></div>`).join('')}</div>`:`<div class="chart">${days.map(d=>`<div class="bar"><div class="bv">${d.v?Math.round(d.v):''}</div><div class="bz"><div class="bf" style="height:${d.v?Math.max(d.v/mx*100,6):1}%"></div></div><div class="bl">${d.l}</div></div>`).join('')}</div>`}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="ttl" style="margin:0">أرباح آخر 7 أيام</span><div class="seg" style="margin:0;width:160px"><button data-cm="line" class="${CM==='line'?'on':''}">منحنى</button><button data-cm="cards" class="${CM==='cards'?'on':''}">بطاقات</button></div></div>${CM==='cards'?`<div class="dcs">${days.map(d=>`<div class="dc${d.v===mx&&d.v>0?' top':''}"><div class="s" style="margin:0">${d.w}</div><div class="s" style="margin:0">${d.d}</div><div class="n" style="margin:6px 0 2px;font-size:15px">${fmt(d.v)}</div><div class="s" style="margin:0">${d.n} طلب</div></div>`).join('')}</div>`:lineChart(days)}</div>
     <div class="g3"><div class="mini"><div class="l">متوسط ربح الطلب</div><div class="v" style="font-size:15px">${fmt(avg)}</div></div><div class="mini"><div class="l">أكثر وجهة</div><div class="v" style="font-size:15px">${td?esc(td[0]):'—'}</div><div class="s">${td?td[1]+' طلب':''}</div></div><div class="mini"><div class="l">أفضل يوم (7 أيام)</div><div class="v" style="font-size:15px">${bestD.v?bestD.w:'—'}</div><div class="s">${bestD.v?fmt(bestD.v):''}</div></div></div>
     ${top.length?`<div class="card"><div class="ttl">أكثر المرسلين ربحاً لي</div>${top.map(x=>`<div class="rp"><div><div class="n">${esc(x.n)}</div><div class="s">${x.c} طلب</div></div><div class="a g">${fmt(x.f)}</div></div>`).join('')}</div>`:''}
     <div class="card"><div class="ttl">تقرير الأرباح</div><div class="seg">${[['day','يومي'],['week','أسبوعي'],['month','شهري']].map(p=>`<button data-p="${p[0]}" class="${period===p[0]?'on':''}">${p[1]}</button>`).join('')}</div>
@@ -251,7 +270,7 @@ function renderLists(){
   $('fSender').innerHTML=D.senders.length?D.senders.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join(''):'<option value="">— أضف مرسلاً من تبويب المرسلون —</option>';
   const fs=[...new Set(D.orders.map(o=>o.fee).filter(f=>f>0))].slice(0,6);
   $('chips').innerHTML=fs.length?'<span class="s" style="margin:0">آخر القيم:</span>'+fs.map(f=>`<button class="btn sm gh" data-fee="${f}">${f}</button>`).join(''):'';
-  $('gIn').value=D.goal||'';$('prB').value=D.price.base||'';$('prK').value=D.price.km||'';$('prR').value=D.price.round||1;$('prF').value=D.price.free||'';$('prM').value=D.price.min||'';$('prWF').value=D.price.wFree||'';$('prWS').value=D.price.wStep||'';$('prWP').value=D.price.wPrice||'';
+  $('gIn').value=D.goal||'';$('prB').value=D.price.base||'';$('prK').value=D.price.km||'';$('prR').value=D.price.round||1;$('prF').value=D.price.free||'';$('prM').value=D.price.min||'';$('prP').value=D.price.pct||'';
   {const kr=kmRate();$('prHint').textContent=kr?'متوسط ما أخذته فعلياً من مشاويرك السابقة: '+kr.toFixed(1)+' ر.س لكل كيلو (للمقارنة بتسعيرتك)':'بعد 3 طلبات محفوظة بالمسافة يظهر هنا متوسط سعرك الفعلي للكيلو لتقارنه بتسعيرتك'}
   $('places').innerHTML=[...new Set(D.orders.flatMap(o=>[o.from,o.to]).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   const cf=$('fltS').value;
@@ -284,6 +303,8 @@ function stmtRows(n){
   const os=D.orders.filter(o=>o.sender===n).map(o=>({d:o.date,o})),ps=D.pays.filter(p=>p.sender===n).map(p=>({d:p.date,p}));
   return [...os,...ps].sort((a,b)=>new Date(a.d)-new Date(b.d));
 }
+let stSo='new';
+function ordRows(n){const a=stmtRows(n);return stSo==='new'?a.reverse():a}
 function stmtTotals(n){
   const os=D.orders.filter(o=>o.sender===n),tot=sum(os,rec),fee=sum(os,o=>o.fee),due=sum(os,eff),paid=sum(D.pays.filter(p=>p.sender===n),p=>p.amount);
   return{rec:tot,fee,due,paid,b:Math.round((due-paid)*100)/100,c:os.length};
@@ -309,12 +330,13 @@ function renderStmt(){
   <div class="sub"><span>${T.c} طلب</span><span>ربحي منه ${fmt(T.fee)}</span></div></div>
   <div class="g2"><div class="mini"><div class="l">إجمالي المستلم</div><div class="v">${fmt(T.rec)}</div></div><div class="mini"><div class="l">حسابه من الطلبات</div><div class="v">${fmt(T.due)}</div></div>
   <div class="mini"><div class="l">المسدّد له</div><div class="v">${fmt(T.paid)}</div></div><div class="mini"><div class="l">صافي ربحي منه</div><div class="v" style="color:var(--pri)">${fmt(T.fee)}</div></div></div>
-  <div class="card"><div class="s" style="margin:0 0 4px">الرصيد: موجب = له عندي · سالب = عليه لي</div>${SR.map(r=>r.o?stOrd(r):stPay(r)).join('')||'<div class="empty">لا توجد حركات</div>'}</div>
+  <div class="seg" style="margin:0 0 8px"><button data-so="new" class="${stSo==='new'?'on':''}">الأحدث أولاً</button><button data-so="old" class="${stSo==='old'?'on':''}">الأقدم أولاً</button></div>
+  <div class="card"><div class="s" style="margin:0 0 4px">الرصيد: موجب = له عندي · سالب = عليه لي</div>${(stSo==='new'?SR.slice().reverse():SR).map(r=>r.o?stOrd(r):stPay(r)).join('')||'<div class="empty">لا توجد حركات</div>'}</div>
   <div class="btns" style="justify-content:flex-start">${T.b!==0?`<button class="btn sm" data-zero="${esc(stN)}">تصفير</button><button class="btn sm gh" data-part="${esc(stN)}">تسديد جزء</button>`:''}<button class="btn sm gh" id="stCopy">نسخ الكامل</button><a class="btn sm gh" id="stWa" target="_blank" rel="noopener">واتساب (كامل)</a></div>
   <div class="card" style="margin-top:12px"><div class="ttl">كشف مختصر للمرسل</div><div class="s" style="margin:0 0 10px">بدون رسوم التوصيل الخاصة بك، جاهز للإرسال</div><div class="btns" style="justify-content:flex-start"><a class="btn sm" id="bWa" target="_blank" rel="noopener">واتساب</a><button class="btn sm gh" id="bCp">نسخ</button><button class="btn sm gh" id="bImg">صورة</button><button class="btn sm gh" id="bPdf">PDF</button></div></div>`;
   const stText=()=>{
     const T=stmtTotals(stN);
-    const L=['كشف حساب: '+stN,''].concat(stmtRows(stN).map(r=>r.o?`${dm(r.d)} | ${r.o.from||'-'} إلى ${r.o.to||'-'} | ${r.o.mode==='adv'?'مدفوع نيابة عنه':'الطلب'} ${r.o.total} | التوصيل ${r.o.fee} | حسابه ${eff(r.o)}${MN[r.o.mode]?' | '+MN[r.o.mode]:''}`:`${dm(r.d)} | ${r.p.amount<0?'استلام +'+(-r.p.amount):'تسديد -'+r.p.amount}${r.p.method?' | '+r.p.method:''}${r.p.note?' | '+r.p.note:''}`),['','حقه: '+T.due,'المسدّد: '+T.paid,'المتبقي: '+Math.abs(T.b)+(T.b<0?' (عليه لي)':' (له)')]);
+    const L=['كشف حساب: '+stN,''].concat(ordRows(stN).map(r=>r.o?`${dm(r.d)} | ${r.o.from||'-'} إلى ${r.o.to||'-'} | ${r.o.mode==='adv'?'مدفوع نيابة عنه':'الطلب'} ${r.o.total} | التوصيل ${r.o.fee} | حسابه ${eff(r.o)}${MN[r.o.mode]?' | '+MN[r.o.mode]:''}`:`${dm(r.d)} | ${r.p.amount<0?'استلام +'+(-r.p.amount):'تسديد -'+r.p.amount}${r.p.method?' | '+r.p.method:''}${r.p.note?' | '+r.p.note:''}`),['','حقه: '+T.due,'المسدّد: '+T.paid,'المتبقي: '+Math.abs(T.b)+(T.b<0?' (عليه لي)':' (له)')]);
     return L.join('\n');
   };
   $('stCopy').onclick=async()=>{const s=stText();try{await navigator.clipboard.writeText(s);alert('تم نسخ الكشف، الصقه في واتساب')}catch(e){prompt('انسخ الكشف',s)}};
@@ -326,11 +348,12 @@ function renderStmt(){
 const dfull=d=>{d=new Date(d);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
 function brief(n){
   const T=stmtTotals(n);
-  const rows=stmtRows(n).map(r=>{
+  const rows=ordRows(n).map(r=>{
     if(r.p)return{d:dfull(r.d),t:(r.p.amount<0?'استلام منك':'تسديد لك')+(r.p.method?' ('+r.p.method+')':''),v:(r.p.amount<0?'+':'-')+fmt(Math.abs(r.p.amount))};
     const o=r.o,l=((o.from?'من '+o.from+' ':'')+(o.to?'إلى '+o.to:''))||'طلب';
     if(o.mode==='fee')return{d:dfull(r.d),t:l+' (تم الدفع لك مباشرة)',v:'مدفوع لك'};
     if(o.mode==='snd')return{d:dfull(r.d),t:l+' (خصم رسوم التوصيل)',v:'-'+fmt(o.fee)};
+    if(o.mode==='man')return{d:dfull(r.d),t:l+' (تحصيل مخصص)'+(o.note?' - '+o.note:''),v:fmt(eff(o))};
     if(o.mode==='adv')return{d:dfull(r.d),t:'مدفوع نيابة عنك: '+(o.note||'مشتريات'),v:fmt(eff(o))};
     if(o.mode==='cus')return{d:dfull(r.d),t:l+' (دفع جزئي مباشر)',v:fmt(eff(o))};
     return{d:dfull(r.d),t:l,v:fmt(o.total-o.fee)};
@@ -371,29 +394,33 @@ function stPdf(n){
   const w=window.open('','_blank');if(!w)return alert('المتصفح منع فتح النافذة، استخدم خيار الصورة');
   w.document.write(h);w.document.close();w.focus();setTimeout(()=>w.print(),700);
 }
-function render(){renderHome();renderLists();renderStmt()}
+function render(){renderHome();renderLists();renderStmt();pctUi()}
 
 function show(t){if(t==='add'){$('t-add').classList.remove('hide');$('fab').classList.add('hide');return}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ['home','add','list','senders','more'].forEach(k=>$('t-'+k).classList.toggle('hide',k!==t));$('wm').classList.toggle('hide',t!=='more');$('fab').classList.toggle('hide',t==='more');curTab=t;
   window.scrollTo(0,0);
 }
-const MNOTE={me:'العميل يدفع لك كامل المبلغ، وما يخص المرسل يُضاف إلى رصيده.',fee:'العميل دفع قيمة الطلب للمرسل مباشرة وتستلم أنت رسوم التوصيل فقط، فلا يتغيّر رصيد المرسل. قيمة الطلب اختيارية.',snd:'العميل دفع كامل المبلغ للمرسل مباشرة، فيُخصم توصيلك من رصيده.',cus:'أدخل المبلغ الذي استلمه المرسل مباشرة، ويُحسب الباقي على رصيده تلقائياً.',adv:'دفعت من مالك لشراء غرض للمرسل: يُسجَّل المبلغ (مع رسوم اختيارية) سلفة عليه، فيظهر في رصيده «عليه لي» ويُخصم تلقائياً من مستحقاته القادمة. وإذا ما تبقّى له شيء، يسدّدك من زر «استلام» في تبويب المرسلين.'};
-function modeUi(){const m=$('fMode').value;$('srRow').classList.toggle('hide',m!=='cus');$('lbTotal').textContent=m==='fee'?'قيمة الطلب (اختياري)':'قيمة الطلب (شامل التوصيل)';$('fTotal').placeholder=m==='fee'?'يمكن تركه فارغاً':'';$('modeNote').textContent=MNOTE[m];$('waitRow').classList.toggle('hide',m==='adv');
-  $('lbFee').textContent=m==='adv'?'رسوم توصيل/خدمة (اختياري)':'قيمة التوصيل';$('fNote').placeholder=m==='adv'?'ماذا اشتريت؟ مثل: أكياس تغليف':'اختياري';
-  if(m==='adv')$('lbTotal').textContent='المبلغ الذي دفعته نيابة عن المرسل'}
-function preview(){modeUi();const t=parseFloat($('fTotal').value)||0,f=parseFloat($('fFee').value)||0,sr=parseFloat($('fSr').value)||0,m=$('fMode').value,v=m==='fee'?0:m==='snd'?-f:m==='cus'?(t-f)-sr:m==='adv'?-(t+f):t-f;$('pFee').textContent=fmt(f);$('pSend').textContent=(v>0?'+':'')+fmt(v)}
-function clearForm(){['fFrom','fTo','fNote','fTotal','fFee','fSr','fWait'].forEach(i=>$(i).value='');$('fDate').value=tstr();editId=null;$('fTtl').textContent='طلب جديد';$('save').textContent='حفظ الطلب';$('cancelEdit').classList.add('hide');mapSel={};$('fLink').value='';$('linkSt').textContent='';preview();routeHint()}
+const MNOTE={me:'العميل يدفع لك كامل المبلغ، وما يخص المرسل يُضاف إلى رصيده.',fee:'العميل دفع قيمة الطلب للمرسل مباشرة وتستلم أنت رسوم التوصيل فقط، فلا يتغيّر رصيد المرسل. قيمة الطلب اختيارية.',snd:'العميل دفع كامل المبلغ للمرسل مباشرة، فيُخصم توصيلك من رصيده.',adv:'دفعت من مالك لشراء غرض للمرسل: يُسجَّل المبلغ (مع رسوم اختيارية) سلفة عليه، فيظهر في رصيده «عليه لي» ويُخصم تلقائياً من مستحقاته القادمة. وإذا ما تبقّى له شيء، يسدّدك من زر «استلام» في تبويب المرسلين.',man:'للحالات الخاصة: اكتب ما استلمته فعلياً وقيمة التوصيل، ثم حدّد بنفسك أثر الطلب على رصيد المرسل (له عندي أو عليه لي).'};
+let manSign=1,pctOn=false;
+function setSign(v){manSign=v;document.querySelectorAll('[data-sg]').forEach(x=>x.classList.toggle('on',+x.dataset.sg===v))}
+function pctUi(){const P=D.price||{},b=$('pctBtn');b.textContent=(pctOn?'✅ ':'➕ ')+'زيادة '+(P.pct||0)+'%';b.classList.toggle('on',pctOn);b.classList.toggle('hide',!(P.pct>0))}
+function modeUi(){const m=$('fMode').value;$('srRow').classList.add('hide');$('manRow').classList.toggle('hide',m!=='man');
+  $('lbTotal').textContent=m==='fee'?'قيمة الطلب (اختياري)':m==='adv'?'المبلغ الذي دفعته نيابة عن المرسل':m==='man'?'المبلغ المستلم فعلياً (اختياري)':'قيمة الطلب (شامل التوصيل)';
+  $('lbFee').textContent=m==='adv'?'رسوم توصيل/خدمة (اختياري)':m==='man'?'قيمة التوصيل / ربحي (اختياري)':'قيمة التوصيل';
+  $('fTotal').placeholder=(m==='fee'||m==='man')?'يمكن تركه فارغاً':'';$('fNote').placeholder=m==='adv'?'ماذا اشتريت؟ مثل: أكياس تغليف':'اختياري';$('modeNote').textContent=MNOTE[m]}
+function preview(){modeUi();const t=parseFloat($('fTotal').value)||0,f=parseFloat($('fFee').value)||0,sr=parseFloat($('fSr').value)||0,m=$('fMode').value,v=m==='fee'?0:m==='snd'?-f:m==='cus'?(t-f)-sr:m==='adv'?-(t+f):m==='man'?manSign*(parseFloat($('fCe').value)||0):t-f;$('pFee').textContent=fmt(f);$('pSend').textContent=(v>0?'+':'')+fmt(v+0)}
+function clearForm(){['fFrom','fTo','fNote','fTotal','fFee','fSr','fCe'].forEach(i=>$(i).value='');$('fDate').value=tstr();editId=null;$('fTtl').textContent='طلب جديد';$('save').textContent='حفظ الطلب';$('cancelEdit').classList.add('hide');setSign(1);pctOn=false;pctUi();mapSel={};$('fLink').value='';$('linkSt').textContent='';preview();routeHint()}
 ['fTotal','fFee','fSr'].forEach(i=>$(i).addEventListener('input',preview));$('fMode').addEventListener('change',preview);
 
 $('save').onclick=()=>{
-  const mode=$('fMode').value,sender=$('fSender').value,total=parseFloat($('fTotal').value)||0,fee=mode==='adv'?(parseFloat($('fFee').value)||0):parseFloat($('fFee').value),sr=parseFloat($('fSr').value)||0;
+  const mode=$('fMode').value,sender=$('fSender').value,total=parseFloat($('fTotal').value)||0,fee=(mode==='adv'||mode==='man')?(parseFloat($('fFee').value)||0):parseFloat($('fFee').value),sr=parseFloat($('fSr').value)||0,ce=manSign*parseFloat($('fCe').value);
   if(!sender)return alert('أضف مرسلاً من تبويب «المرسلون» أولاً');
-  if(mode==='adv'){if(!(total>0))return alert('اكتب المبلغ الذي دفعته نيابة عن المرسل')}else if(mode==='fee'){if(!(fee>0))return alert('اكتب مبلغ التوصيل')}
+  if(mode==='adv'){if(!(total>0))return alert('اكتب المبلغ الذي دفعته نيابة عن المرسل')}else if(mode==='man'){if(isNaN(ce))return alert('حدّد أثر الطلب على رصيد المرسل (اكتب 0 إذا لا يوجد أثر)')}else if(mode==='fee'){if(!(fee>0))return alert('اكتب مبلغ التوصيل')}
   else{if(!(total>0))return alert('اكتب قيمة الطلب');if(!(fee>=0)||fee>total)return alert('اكتب قيمة التوصيل (لا تزيد عن قيمة الطلب)');
     if(mode==='cus'&&(sr<0||sr>total))return alert('المبلغ الذي استلمه المرسل مباشرة غير صحيح')}
   const dv=$('fDate').value,dt=dv?new Date(dv+'T12:00:00'):new Date();
-  const o={mode,sr:mode==='cus'?sr:0,wait:parseFloat($('fWait').value)||0,sender,from:$('fFrom').value.trim(),to:$('fTo').value.trim(),note:$('fNote').value.trim(),total,fee,date:dt.toISOString()};
+  const o={mode,sr:mode==='cus'?sr:0,ce:mode==='man'?ce:0,sender,from:$('fFrom').value.trim(),to:$('fTo').value.trim(),note:$('fNote').value.trim(),total,fee,date:dt.toISOString()};
   if(mapSel.a)o.fl=mapSel.a;if(mapSel.b)o.tl=mapSel.b;if(mapSel.km)o.km=mapSel.km;
   if(editId){const i=D.orders.findIndex(x=>x.id===editId);D.orders[i]={...D.orders[i],...o,cust:undefined}}else D.orders.unshift({id:Date.now(),...o});
   save();clearForm();render();closeAdd();
@@ -410,11 +437,11 @@ document.body.addEventListener('click',e=>{
   if(d.st){stN=d.st;renderStmt();window.scrollTo(0,0)}
   if(d.back){stN=null;renderStmt()}
   if(d.edit){const o=D.orders.find(x=>x.id==d.edit);if(!o)return;if(!D.senders.includes(o.sender))D.senders.push(o.sender);renderLists();
-    $('fSender').value=o.sender;$('fMode').value=o.mode||'me';$('fSr').value=o.sr||'';$('fWait').value=o.wait||'';$('fFrom').value=o.from||'';$('fTo').value=o.to||'';$('fNote').value=o.note||o.cust||'';$('fTotal').value=o.total;$('fFee').value=o.fee;
+    $('fSender').value=o.sender;$('fMode').value=o.mode||'me';$('fSr').value=o.sr||'';$('fCe').value=o.ce?Math.abs(o.ce):'';setSign(o.ce<0?-1:1);$('fFrom').value=o.from||'';$('fTo').value=o.to||'';$('fNote').value=o.note||o.cust||'';$('fTotal').value=o.total;$('fFee').value=o.fee;
     const x=new Date(o.date);$('fDate').value=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
     editId=o.id;$('fTtl').textContent='تعديل الطلب';$('save').textContent='حفظ التعديل';$('cancelEdit').classList.remove('hide');mapSel={a:o.fl,b:o.tl,km:o.km};$('fLink').value=o.tl?'https://www.google.com/maps?q='+o.tl.join(','):'';$('linkSt').textContent='';routeHint();preview();show('add')}
   if(d.dup){const o=D.orders.find(x=>x.id==d.dup);if(!o)return;if(!D.senders.includes(o.sender))D.senders.push(o.sender);renderLists();clearForm();
-    $('fSender').value=o.sender;$('fMode').value=o.mode||'me';$('fSr').value=o.sr||'';$('fWait').value=o.wait||'';$('fFrom').value=o.from||'';$('fTo').value=o.to||'';$('fNote').value=o.note||o.cust||'';$('fTtl').textContent='طلب جديد (نسخة)';mapSel={a:o.fl,b:o.tl,km:o.km};$('fLink').value=o.tl?'https://www.google.com/maps?q='+o.tl.join(','):'';$('linkSt').textContent='';routeHint();preview();show('add')}
+    $('fSender').value=o.sender;$('fMode').value=o.mode||'me';$('fSr').value=o.sr||'';$('fCe').value=o.ce?Math.abs(o.ce):'';setSign(o.ce<0?-1:1);$('fFrom').value=o.from||'';$('fTo').value=o.to||'';$('fNote').value=o.note||o.cust||'';$('fTtl').textContent='طلب جديد (نسخة)';mapSel={a:o.fl,b:o.tl,km:o.km};$('fLink').value=o.tl?'https://www.google.com/maps?q='+o.tl.join(','):'';$('linkSt').textContent='';routeHint();preview();show('add')}
   if(d.th){TH=d.th;try{localStorage.setItem(TK,TH)}catch(e){}applyTheme()}
   if(d.del&&confirm('حذف هذا الطلب؟')){D.orders=D.orders.filter(o=>o.id!=d.del);save();render()}
   if(d.delx&&confirm('حذف المصروف؟')){D.exp=D.exp.filter(x=>x.id!=d.delx);save();render()}
@@ -423,6 +450,8 @@ document.body.addEventListener('click',e=>{
   if(d.zero)openPay(d.zero,true);
   if(d.part)openPay(d.part,false);
   if(d.xn!==undefined)$('xNote').value=d.xn;
+  if(d.so){stSo=d.so;renderStmt()}
+  if(d.sg){setSign(+d.sg);preview()}
   if(d.loc)openLoc(d.loc);
   if(d.mp){mapMode=d.mp;mpSeg()}
   if(d.pm){payMeth=d.pm;document.querySelectorAll('[data-pm]').forEach(x=>x.classList.toggle('on',x.dataset.pm===d.pm))}
@@ -451,8 +480,7 @@ $('gSave').onclick=()=>{D.goal=parseFloat($('gIn').value)||0;save();render()};
 const nz=s=>(s||'').toString().trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(^|\s)ال/g,'$1').replace(/\s+/g,' ');
 function routeHist(f,t){const a=nz(f),b=nz(t);if(!a||!b)return{same:[],rev:[]};
   return{same:D.orders.filter(o=>nz(o.from)===a&&nz(o.to)===b),rev:D.orders.filter(o=>nz(o.from)===b&&nz(o.to)===a)}}
-function waitFee(m){const P=D.price||{};if(!(P.wPrice>0)||!(m>0))return 0;const free=P.wFree||0,st=P.wStep>0?P.wStep:1;return m>free?Math.ceil((m-free)/st)*P.wPrice:0}
-function priceFor(km){const P=D.price||{};if(!km||!(P.base>0||P.km>0||P.min>0))return 0;const rd=P.round||1;let e=(P.base||0)+Math.max(0,km-(P.free||0))*(P.km||0);e=Math.max(e,P.min||0);return Math.round(e/rd)*rd}
+function priceFor(km){const P=D.price||{};if(!km||!(P.base>0||P.km>0||P.min>0))return 0;const rd=P.round||1;let e=(P.base||0)+Math.max(0,km-(P.free||0))*(P.km||0);e=Math.max(e,P.min||0);if(pctOn&&P.pct>0)e*=1+P.pct/100;return Math.max(Math.round(e/rd)*rd,0)}
 function kmRate(){const xs=D.orders.filter(o=>o.km>0&&o.fee>0).slice(0,30).map(o=>o.fee/o.km).sort((a,b)=>a-b);return xs.length>=3?xs[Math.floor(xs.length/2)]:0}
 function routeHint(){
   const f=$('fFrom').value,t=$('fTo').value,H=routeHist(f,t),Ls=[],ch=[];
@@ -460,12 +488,10 @@ function routeHint(){
   if(H.same.length){const o=H.same[0];Ls.push(`📌 نفس المسار: آخر مرة <b>${o.fee}</b> ر.س (${dayLbl(o.date)})${H.same.length>1?' · '+H.same.length+' مرات':''}`);[...new Set(H.same.map(x=>x.fee))].slice(0,4).forEach(x=>ch.push([x,x]))}
   else if(H.rev.length){const o=H.rev[0];Ls.push(`↔️ المسار المعاكس: آخر مرة <b>${o.fee}</b> ر.س`);ch.push([o.fee,o.fee])}
   const rate=kmRate();if(mapSel.km&&rate){const e=Math.round(mapSel.km*rate);Ls.push(`💡 حسب مشاويرك السابقة ≈ <b>${e}</b> ر.س`);ch.push([e,'≈'+e])}
-  {const e=priceFor(mapSel.km),wm=parseFloat($('fWait').value)||0,wf=waitFee(wm);
-   if(e){Ls.push(`🧮 حسب تسعيرتك ≈ <b>${e}</b> ر.س`);ch.push([e,'≈'+e])}
-   if(wf){Ls.push(`⏱️ رسوم الانتظار (${wm} د): <b>${wf}</b> ر.س`+(e?'':' — أضفها إلى قيمة التوصيل'));if(e)ch.push([e+wf,'≈'+(e+wf)+' مع الانتظار'])}}
+  {const e=priceFor(mapSel.km);if(e){Ls.push(`🧮 حسب تسعيرتك ≈ <b>${e}</b> ر.س${pctOn?' (بزيادة '+D.price.pct+'%)':''}`);ch.push([e,'≈'+e])}}
   $('hint').innerHTML=Ls.join('<br>')+(ch.length?`<div class="btns" style="justify-content:flex-start">${ch.map(c=>`<button class="btn sm gh" data-fee="${c[0]}">${c[1]}</button>`).join('')}</div>`:'');
 }
-['fFrom','fTo','fWait'].forEach(i=>$(i).addEventListener('input',routeHint));
+['fFrom','fTo'].forEach(i=>$(i).addEventListener('input',routeHint));
 /* الخريطة */
 let mapSel={},MAP=null,mk={a:null,b:null},mapMode='a',mapTmp={};
 const LF='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
@@ -507,7 +533,9 @@ $('mapBtn').onclick=openMap;
 $('mapClose').onclick=()=>$('mapM').classList.add('hide');
 $('mapOk').onclick=()=>{const T=mapTmp;if(!T.a||!T.b)return alert('حدّد النقطتين: من وإلى');
   if(T.an&&T.an!=='…')$('fFrom').value=T.an;if(T.bn&&T.bn!=='…')$('fTo').value=T.bn;
-  mapSel={a:T.a,b:T.b,km:T.km||0};$('mapM').classList.add('hide');routeHint()};
+  mapSel={a:T.a,b:T.b,km:T.km||0};
+  if($('mapDef').checked){const sn=$('fSender').value;if(sn){D.sloc[sn]={n:($('fFrom').value||'').trim(),ll:T.a};save();$('mapDef').checked=false}}
+  $('mapM').classList.add('hide');routeHint()};
 $('mapMe').onclick=()=>{if(!MAP)return;if(!navigator.geolocation)return alert('الموقع غير متاح');
   navigator.geolocation.getCurrentPosition(q=>{const ll={lat:q.coords.latitude,lng:q.coords.longitude};MAP.setView(ll,15);setPt(mapMode,ll)},()=>alert('اسمح بالوصول للموقع من إعدادات المتصفح'),{enableHighAccuracy:true,timeout:10000})};
 $('mapGo').onclick=async()=>{const q=$('mapQ').value.trim();if(!q||!MAP)return;
@@ -553,17 +581,20 @@ $('lcMe').onclick=()=>{if(!navigator.geolocation)return alert('الموقع غي
   navigator.geolocation.getCurrentPosition(q=>{locLL=[q.coords.latitude,q.coords.longitude];$('lcL').value='https://www.google.com/maps?q='+locLL.join(',');lcChk()},()=>alert('اسمح بالوصول للموقع من إعدادات المتصفح'),{enableHighAccuracy:true,timeout:10000})};
 $('lcOk').onclick=()=>{const n=$('lcN').value.trim();if(!n&&!locLL)delete D.sloc[locFor];else D.sloc[locFor]={n,ll:locLL};save();$('locM').classList.add('hide');render()};
 $('lcNo').onclick=()=>$('locM').classList.add('hide');
-$('prSave').onclick=()=>{D.price={base:parseFloat($('prB').value)||0,km:parseFloat($('prK').value)||0,free:parseFloat($('prF').value)||0,min:parseFloat($('prM').value)||0,wFree:parseFloat($('prWF').value)||0,wStep:parseFloat($('prWS').value)||0,wPrice:parseFloat($('prWP').value)||0,round:parseInt($('prR').value)||1};save();alert('تم حفظ التسعيرة')};
-$('quoteBtn').onclick=async()=>{const f=$('fFrom').value.trim(),t=$('fTo').value.trim(),km=mapSel.km||0,P=D.price||{},wm=parseFloat($('fWait').value)||0,wf=waitFee(wm),base=priceFor(km),fee=parseFloat($('fFee').value)||0,tot=fee||(base+wf);
-  if(!tot)return alert('اكتب قيمة التوصيل أو فعّل التسعيرة وحدّد موقعي المرسل والعميل');
-  const L=['عرض سعر التوصيل'];if(f||t)L.push('من '+(f||'—')+' إلى '+(t||'—'));if(km)L.push('المسافة: '+km+' كم');
-  if(!fee&&base&&wf){L.push('التوصيل: '+base+' ريال','رسوم الانتظار ('+wm+' د): '+wf+' ريال')}
-  L.push('الإجمالي: '+tot+' ريال');
-  if(P.wPrice>0)L.push('','ملاحظة: الانتظار أول '+(P.wFree||0)+' دقيقة مجاناً، ثم '+P.wPrice+' ريال لكل '+(P.wStep||1)+' دقيقة');
+$('prSave').onclick=()=>{D.price={v:2,base:parseFloat($('prB').value)||0,km:parseFloat($('prK').value)||0,free:parseFloat($('prF').value)||0,min:parseFloat($('prM').value)||0,pct:parseFloat($('prP').value)||0,round:parseInt($('prR').value)||1};save();alert('تم حفظ التسعيرة')};
+$('quoteBtn').onclick=async()=>{const f=$('fFrom').value.trim(),t=$('fTo').value.trim(),km=mapSel.km||0,tot=parseFloat($('fFee').value)||priceFor(km);
+  if(!tot)return alert('اكتب قيمة التوصيل أو حدّد موقعي المرسل والعميل ليُحسب السعر');
+  const L=['عرض سعر التوصيل'];if(f||t)L.push('من '+(f||'—')+' إلى '+(t||'—'));if(km)L.push('المسافة: '+km+' كم');L.push('سعر التوصيل: '+tot+' ريال');
   const msg=L.join('\n');
   if(navigator.share){try{await navigator.share({text:msg})}catch(e){}return}
   try{await navigator.clipboard.writeText(msg);alert('تم نسخ عرض السعر')}catch(e){prompt('انسخ عرض السعر',msg)}};
-let CM='bars',payFor=null,payMeth='تحويل';try{CM=localStorage.getItem('delivery_cm')||'bars'}catch(e){}
+$('pctBtn').onclick=()=>{pctOn=!pctOn;pctUi();routeHint()};
+$('saveLoc').onclick=()=>{const n=$('fSender').value,nm=$('fFrom').value.trim();if(!n)return alert('اختر المرسل أولاً');
+  if(!nm&&!mapSel.a)return alert('اكتب اسم منطقة الاستلام في «من» أو حدّد موقعه');
+  const old=D.sloc[n]||{};D.sloc[n]={n:nm||old.n||'',ll:mapSel.a||old.ll||null};save();render();
+  alert('تم حفظ «'+(D.sloc[n].n||'الموقع')+'» كموقع افتراضي لـ '+n+(D.sloc[n].ll?'':' (اسم المنطقة فقط، ويمكنك إضافة الموقع من تبويب المرسلون)'))};
+$('prReset').onclick=()=>{D.price={v:2,base:10,km:2,free:0,min:11,pct:20,round:1};save();render();alert('تمت استعادة التسعيرة الافتراضية: فتح 10 · كيلو 2 · حد أدنى 11')};
+let CM='line',payFor=null,payMeth='تحويل';try{CM=localStorage.getItem('delivery_cm')||'line';if(CM==='bars')CM='line'}catch(e){}
 function openPay(n,full){payFor=n;payMeth='تحويل';document.querySelectorAll('[data-pm]').forEach(x=>x.classList.toggle('on',x.dataset.pm==='تحويل'));
   const b=bal(n);$('pmT').textContent=(b<0?'استلام من ':'تسديد لـ ')+n;$('pmB').textContent='الرصيد الحالي: '+fmt(Math.abs(b))+(b<0?' (عليه لي)':' (له)');
   $('pmA').value=full?Math.abs(b):'';$('pmN').value='';$('pmD').value=tstr();$('payM').classList.remove('hide')}
