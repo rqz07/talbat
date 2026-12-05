@@ -89,6 +89,14 @@ details.card>summary::after{content:'‹';font-size:22px;color:var(--mut);transi
 details.card[open]>summary::after{transform:rotate(-90deg)}
 details.card[open]>summary{margin-bottom:12px}
 .sdesc{font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
+.msb{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:28px;box-shadow:0 2px 12px rgba(0,0,0,.3);padding:4px}
+.msb input{flex:1;background:none!important;border:0!important;border-radius:0;padding:10px 6px}
+.msbb{border:0;background:none;font-size:18px;width:40px;height:40px;border-radius:50%;cursor:pointer;color:var(--tx)}
+#sugg{background:var(--card);border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.3);margin-top:6px;overflow:hidden}
+.sg2{padding:12px 14px;border-bottom:1px solid var(--brd);font-size:14px;cursor:pointer}.sg2:last-child{border:0}
+.mfb{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.35);font-size:21px;cursor:pointer;color:var(--tx)}
+.msheet{background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.25);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#mapM .seg button{background:var(--card);border:0;box-shadow:0 1px 6px rgba(0,0,0,.28)}#mapM .seg button.on{background:var(--pri);color:var(--ptx)}
 .tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(127,127,127,.15);color:var(--mut);margin-top:4px}
 .tg.o{background:rgba(217,130,43,.16);color:var(--owe)}.tg.g{background:rgba(14,138,96,.16);color:var(--pri)}
 </style>
@@ -181,11 +189,19 @@ details.card[open]>summary{margin-bottom:12px}
   <div class="s" id="lcS"></div>
   <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="btn sm gh" id="lcPaste">📋 لصق</button><button class="btn sm gh" id="lcMe">📡 موقعي الحالي</button></div>
   <button class="btn" id="lcOk">حفظ</button><button class="btn gh" id="lcNo">إلغاء</button></div></div>
-<div id="mapM" class="hide" style="position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column">
-  <div style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;gap:8px;align-items:center"><button class="x" id="mapClose" style="font-size:15px">✕</button><input id="mapQ" placeholder="ابحث عن حي أو مكان" style="flex:1"><button class="btn sm" id="mapGo">بحث</button></div>
-  <div class="seg" style="margin:0 12px 8px"><button data-mp="a" class="on">📍 من (الاستلام)</button><button data-mp="b">🏁 إلى (التسليم)</button></div>
-  <div id="map" style="flex:1;min-height:200px"></div>
-  <div class="card" style="margin:0;border-radius:26px 26px 0 0;background:var(--card);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))"><label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;color:var(--tx)"><input type="checkbox" id="mapDef" style="width:auto"> اجعل نقطة (أ) موقعاً افتراضياً لهذا المرسل</label><div id="mapInfo" class="s" style="margin:0 0 10px;line-height:1.8">اضغط على الخريطة لتحديد النقطة</div><div class="btns" style="justify-content:space-between"><button class="btn sm gh" id="mapMe">📡 موقعي</button><button class="btn sm" id="mapOk">اعتماد</button></div></div>
+<div id="mapM" class="hide" style="position:fixed;inset:0;z-index:45;background:var(--bg)">
+  <div id="map" style="position:absolute;inset:0;z-index:0"></div>
+  <div style="position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:500">
+    <div class="msb"><button class="msbb" id="mapClose" aria-label="إغلاق">✕</button><input id="mapQ" placeholder="ابحث أو الصق رابط خرائط جوجل" autocomplete="off"><button class="msbb" id="mapGo" aria-label="بحث">🔍</button></div>
+    <div id="sugg" class="hide"></div>
+    <div class="seg" style="margin:8px 0 0"><button data-mp="a" class="on">📍 من (الاستلام)</button><button data-mp="b">🏁 إلى (التسليم)</button></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:500">
+    <div style="position:absolute;right:12px;bottom:100%;margin-bottom:12px;display:flex;flex-direction:column;gap:10px"><button class="mfb" id="mzIn">+</button><button class="mfb" id="mzOut">−</button><button class="mfb" id="mapMe" aria-label="موقعي">📡</button></div>
+    <div class="msheet"><div id="mapInfo"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px;color:var(--tx)"><input type="checkbox" id="mapDef" style="width:auto"> اجعل نقطة (أ) موقعاً افتراضياً لهذا المرسل</label>
+      <button class="btn" id="mapOk" style="margin:0">اعتماد المسار</button></div>
+  </div>
 </div>
 <div id="payM" class="hide" style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center">
   <div class="card" style="width:100%;max-width:560px;margin:0;border-radius:28px 28px 0 0;background:var(--card);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))">
@@ -234,7 +250,7 @@ function lineChart(days){const W=320,H=150,px=22,top=26,bot=26,n=days.length,mx=
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pri);stop-opacity:.38"/><stop offset="1" style="stop-color:var(--pri);stop-opacity:0"/></linearGradient></defs>
   <path d="${area}" fill="url(#lg)"/><path d="${ds}" fill="none" style="stroke:var(--pri)" stroke-width="3" stroke-linecap="round"/>
   ${pts.map((p,i)=>{const hi=i===best&&days[i].v>0;return `<circle cx="${p[0]}" cy="${p[1]}" r="${hi?5.5:3.5}" style="fill:${hi?'var(--pri)':'var(--card)'};stroke:var(--pri)" stroke-width="2"/>${days[i].v?`<text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--tx)">${Math.round(days[i].v)}</text>`:''}<text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${days[i].l}</text>`}).join('')}</svg>`}
-function renderHome(){
+function renderHome(){D.orders.sort((a,b)=>new Date(b.date)-new Date(a.date));
   const t0=sod(new Date()),tm=new Date(t0);tm.setDate(tm.getDate()+1);
   const wk=new Date(t0);wk.setDate(wk.getDate()-((wk.getDay()+1)%7));
   const mo=new Date(t0);mo.setDate(1);
@@ -251,7 +267,9 @@ function renderHome(){
   const chg=lm>0?(curM>=lm?'▲ ':'▼ ')+Math.round(Math.abs(curM-lm)/lm*100)+'% عن الشهر الماضي':'';
   const avg=D.orders.length?fees/D.orders.length:0,dest={};D.orders.forEach(o=>{if(o.to){const k=o.to.trim();dest[k]=(dest[k]||0)+1}});
   const td=Object.entries(dest).sort((a,b)=>b[1]-a[1])[0],bestD=days.reduce((a,d)=>d.v>a.v?d:a,{v:0});
-  $('t-home').innerHTML=`<div class="hero"><div class="l">صافي الأرباح</div><div class="v">${fmt(fees-ex)}</div>
+  const repCard=`<div class="card"><div class="ttl">تقرير الأرباح</div><div class="seg">${[['day','يومي'],['week','أسبوعي'],['month','شهري']].map(p=>`<button data-p="${p[0]}" class="${period===p[0]?'on':''}">${p[1]}</button>`).join('')}</div>${ks.length?ks.map(k=>`<div class="rp"><div><div class="n">${labelOf(new Date(+k))}</div><div class="s">${g[k].n} طلب</div></div><div class="a g">${fmt(g[k].f)}</div></div>`).join(''):'<div class="empty">لا توجد بيانات بعد</div>'}</div>`;
+  const ordCard=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="ttl" style="margin:0">آخر الطلبات</span><button class="x" data-t="list">عرض الكل ›</button></div>${D.orders.slice(0,12).map(o=>`<div class="rp"><div style="min-width:0"><div class="n">${esc(o.sender)}</div><div class="s">${dayLbl(o.date)}${(o.from||o.to)?' · '+esc(o.from||'—')+' ← '+esc(o.to||'—'):''}</div></div><div class="amt"><div class="a g">${fmt(o.fee)}</div><button class="x" data-edit="${o.id}">تعديل</button></div></div>`).join('')||'<div class="empty">لا توجد طلبات بعد</div>'}</div>`;
+  $('t-home').innerHTML=`<div class="seg" style="margin:0 0 10px"><button data-hv="rep" class="${HV.rep?'on':''}">📊 تقرير الأرباح</button><button data-hv="ord" class="${HV.ord?'on':''}">📋 عرض الطلبات</button></div>${HV.rep?repCard:''}<div class="hero"><div class="l">صافي الأرباح</div><div class="v">${fmt(fees-ex)}</div>
     <div class="sub"><span>التوصيل ${fmt(fees)}</span><span>المصروفات ${fmt(ex)}</span><span>${D.orders.length} طلب</span>${chg?`<span>${chg}</span>`:''}</div></div>
     <div class="g3">${P.map(p=>`<div class="mini"><div class="l">${p[0]}</div><div class="v">${fmt(p[1].f)}</div><div class="s">${p[1].n} طلب</div></div>`).join('')}</div>
     ${D.goal>0?`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ttl" style="margin:0">هدف الشهر</span><span class="s" style="margin:0">${fmt(P[2][1].f)} من ${fmt(D.goal)}</span></div><div style="height:10px;border-radius:6px;background:var(--bg);margin-top:10px;overflow:hidden"><div style="height:100%;width:${Math.min(100,P[2][1].f/D.goal*100)}%;background:linear-gradient(90deg,var(--pri),#14a674)"></div></div></div>`:''}
@@ -260,8 +278,7 @@ function renderHome(){
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="ttl" style="margin:0">أرباح آخر 7 أيام</span><div class="seg" style="margin:0;width:160px"><button data-cm="line" class="${CM==='line'?'on':''}">منحنى</button><button data-cm="cards" class="${CM==='cards'?'on':''}">بطاقات</button></div></div>${CM==='cards'?`<div class="dcs">${days.map(d=>`<div class="dc${d.v===mx&&d.v>0?' top':''}"><div class="s" style="margin:0">${d.w}</div><div class="s" style="margin:0">${d.d}</div><div class="n" style="margin:6px 0 2px;font-size:15px">${fmt(d.v)}</div><div class="s" style="margin:0">${d.n} طلب</div></div>`).join('')}</div>`:lineChart(days)}</div>
     <div class="g3"><div class="mini"><div class="l">متوسط ربح الطلب</div><div class="v" style="font-size:15px">${fmt(avg)}</div></div><div class="mini"><div class="l">أكثر وجهة</div><div class="v" style="font-size:15px">${td?esc(td[0]):'—'}</div><div class="s">${td?td[1]+' طلب':''}</div></div><div class="mini"><div class="l">أفضل يوم (7 أيام)</div><div class="v" style="font-size:15px">${bestD.v?bestD.w:'—'}</div><div class="s">${bestD.v?fmt(bestD.v):''}</div></div></div>
     ${top.length?`<div class="card"><div class="ttl">أكثر المرسلين ربحاً لي</div>${top.map(x=>`<div class="rp"><div><div class="n">${esc(x.n)}</div><div class="s">${x.c} طلب</div></div><div class="a g">${fmt(x.f)}</div></div>`).join('')}</div>`:''}
-    <div class="card"><div class="ttl">تقرير الأرباح</div><div class="seg">${[['day','يومي'],['week','أسبوعي'],['month','شهري']].map(p=>`<button data-p="${p[0]}" class="${period===p[0]?'on':''}">${p[1]}</button>`).join('')}</div>
-    ${ks.length?ks.map(k=>`<div class="rp"><div><div class="n">${labelOf(new Date(+k))}</div><div class="s">${g[k].n} طلب</div></div><div class="a g">${fmt(g[k].f)}</div></div>`).join(''):'<div class="empty">لا توجد بيانات بعد</div>'}</div>`;
+    ${HV.ord?ordCard:''}`;
 }
 
 function renderLists(){
@@ -451,6 +468,7 @@ document.body.addEventListener('click',e=>{
   if(d.part)openPay(d.part,false);
   if(d.xn!==undefined)$('xNote').value=d.xn;
   if(d.so){stSo=d.so;renderStmt()}
+  if(d.hv){HV[d.hv]=!HV[d.hv];try{localStorage.setItem('delivery_hv',JSON.stringify(HV))}catch(e){}renderHome()}
   if(d.sg){setSign(+d.sg);preview()}
   if(d.loc)openLoc(d.loc);
   if(d.mp){mapMode=d.mp;mpSeg()}
@@ -502,45 +520,56 @@ const hav=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Mat
 const mpSeg=()=>document.querySelectorAll('[data-mp]').forEach(x=>x.classList.toggle('on',x.dataset.mp===mapMode));
 const ic=(t,c)=>L.divIcon({className:'',html:`<div style="width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${c};border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><b style="transform:rotate(45deg);color:#fff;font-size:14px">${t}</b></div>`,iconSize:[32,32],iconAnchor:[16,32]});
 function putMk(k,ll){if(mk[k])mk[k].setLatLng(ll);else{mk[k]=L.marker(ll,{icon:ic(k==='a'?'أ':'ب',k==='a'?'#0e8a60':'#d9534f'),draggable:true}).addTo(MAP);mk[k].on('dragend',()=>setPt(k,mk[k].getLatLng()))}}
-function mapInfo(){const T=mapTmp;if(!T.a&&!T.b){$('mapInfo').textContent='اضغط على الخريطة لتحديد نقطة الاستلام ثم التسليم، أو ابحث عن مكان';return}
-  let h=`<b>من:</b> ${esc(T.an||'—')} · <b>إلى:</b> ${esc(T.bn||'—')}`;
-  if(T.km)h+=`<br>🚗 ${T.km} كم${T.min?' · نحو '+T.min+' دقيقة':''}${T.est?' (تقدير)':''}`;
-  const H=routeHist(T.an,T.bn),rate=kmRate();
-  if(H.same.length)h+=`<br>📌 نفس المسار: آخر مرة <b>${H.same[0].fee}</b> ر.س`;else if(H.rev.length)h+=`<br>↔️ المسار المعاكس: آخر مرة <b>${H.rev[0].fee}</b> ر.س`;
-  if(T.km&&rate)h+=`<br>💡 حسب مشاويرك ≈ <b>${Math.round(T.km*rate)}</b> ر.س`;
-  const pf=priceFor(T.km);if(pf)h+=`<br>🧮 حسب تسعيرتك ≈ <b>${pf}</b> ر.س`;
+function mapInfo(){const T=mapTmp;if(!T.a&&!T.b){$('mapInfo').innerHTML='<div class="s" style="margin:0">اضغط على الخريطة أو ابحث لتحديد نقطة الاستلام (أ) ثم التسليم (ب)</div>';return}
+  const pf=priceFor(T.km),H=routeHist(T.an,T.bn);
+  let h=`<div style="font-weight:800;font-size:15px">${esc(T.an||'—')} ← ${esc(T.bn||'—')}</div>`;
+  if(T.km)h+=`<div style="margin:6px 0"><span style="font-size:22px;font-weight:800;color:var(--pri)">${T.km} كم</span>${T.min?' · نحو '+T.min+' دقيقة':''}${T.est?' (تقدير)':''}${pf?' · 🧮 <b>'+pf+'</b> ر.س':''}</div>`;
+  if(H.same.length)h+=`<div class="s" style="margin:0">📌 نفس المسار: آخر مرة <b>${H.same[0].fee}</b> ر.س</div>`;else if(H.rev.length)h+=`<div class="s" style="margin:0">↔️ المسار المعاكس: آخر مرة <b>${H.rev[0].fee}</b> ر.س</div>`;
   $('mapInfo').innerHTML=h}
 async function revName(k,p){mapTmp[k+'n']='…';mapInfo();
   try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=ar&lat=${p[0]}&lon=${p[1]}`);const j=await r.json();if(mapTmp[k]!==p)return;const a=j.address||{};
     mapTmp[k+'n']=a.suburb||a.neighbourhood||a.quarter||a.city_district||a.village||a.town||a.city||(j.display_name||'').split('،')[0]||''}catch(e){if(mapTmp[k]===p)mapTmp[k+'n']=''}
   mapInfo()}
-async function calcRoute(){const a=mapTmp.a,b=mapTmp.b;if(!a||!b){mapTmp.km=0;mapInfo();return}
+let RL=null,UL=null,sgT=null;
+async function calcRoute(){const a=mapTmp.a,b=mapTmp.b;if(RL){MAP.removeLayer(RL);RL=null}
+  if(!a||!b){mapTmp.km=0;mapInfo();return}
   mapTmp.km=Math.round(hav(a,b)*13)/10;mapTmp.min=0;mapTmp.est=1;mapInfo();
-  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false`);const j=await r.json();
-    if(mapTmp.a===a&&mapTmp.b===b&&j.routes&&j.routes[0]){mapTmp.km=Math.round(j.routes[0].distance/100)/10;mapTmp.min=Math.round(j.routes[0].duration/60);mapTmp.est=0;mapInfo()}}catch(e){}}
+  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);const j=await r.json();
+    if(mapTmp.a===a&&mapTmp.b===b&&j.routes&&j.routes[0]){const R0=j.routes[0],ll=R0.geometry.coordinates.map(c=>[c[1],c[0]]);
+      mapTmp.km=Math.round(R0.distance/100)/10;mapTmp.min=Math.round(R0.duration/60);mapTmp.est=0;
+      RL=L.layerGroup([L.polyline(ll,{color:'#fff',weight:9,opacity:.95}),L.polyline(ll,{color:'#1a73e8',weight:5})]).addTo(MAP);
+      MAP.fitBounds(L.latLngBounds(ll),{paddingTopLeft:[40,150],paddingBottomRight:[40,260]});mapInfo()}}catch(e){}}
 function setPt(k,ll){const p=[ll.lat,ll.lng];mapTmp[k]=p;putMk(k,ll);revName(k,p);calcRoute();if(k==='a'&&!mapTmp.b){mapMode='b';mpSeg()}}
 async function openMap(){
   $('mapM').classList.remove('hide');
-  try{await loadLeaflet()}catch(e){$('mapInfo').textContent='تعذّر تحميل الخريطة. الخريطة تعمل من نسخة الموقع (GitHub) وتحتاج إنترنت، ولا تعمل داخل معاينة Claude.';return}
-  if(!MAP){const last=D.orders.find(o=>o.fl);MAP=L.map('map').setView(last?last.fl:[24.7136,46.6753],12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);MAP.on('click',e=>setPt(mapMode,e.latlng))}
-  ['a','b'].forEach(k=>{if(mk[k]){MAP.removeLayer(mk[k]);mk[k]=null}});
-  mapTmp={a:mapSel.a||null,b:mapSel.b||null,an:$('fFrom').value,bn:$('fTo').value,km:mapSel.km||0};
+  try{await loadLeaflet()}catch(e){$('mapInfo').textContent='تعذّر تحميل الخريطة. تعمل من نسخة الموقع (GitHub) وتحتاج إنترنت، ولا تعمل داخل معاينة Claude.';return}
+  if(!MAP){const last=D.orders.find(o=>o.fl);MAP=L.map('map',{zoomControl:false}).setView(last?last.fl:[24.7136,46.6753],12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
+    MAP.on('click',e=>{$('sugg').classList.add('hide');setPt(mapMode,e.latlng)})}
+  ['a','b'].forEach(k=>{if(mk[k]){MAP.removeLayer(mk[k]);mk[k]=null}});if(RL){MAP.removeLayer(RL);RL=null}
+  mapTmp={a:mapSel.a||null,b:mapSel.b||null,an:$('fFrom').value,bn:$('fTo').value,km:mapSel.km||0,min:mapSel.min||0,est:mapSel.est};
   ['a','b'].forEach(k=>{if(mapTmp[k])putMk(k,{lat:mapTmp[k][0],lng:mapTmp[k][1]})});
   mapMode=mapTmp.a&&!mapTmp.b?'b':'a';mpSeg();mapInfo();
-  setTimeout(()=>{MAP.invalidateSize();if(mapTmp.a&&mapTmp.b)MAP.fitBounds([mapTmp.a,mapTmp.b],{padding:[40,40]});else if(mapTmp.a)MAP.setView(mapTmp.a,14)},250)}
+  setTimeout(()=>{MAP.invalidateSize();if(mapTmp.a&&mapTmp.b)calcRoute();else if(mapTmp.a)MAP.setView(mapTmp.a,14)},250)}
 $('mapBtn').onclick=openMap;
 $('mapClose').onclick=()=>$('mapM').classList.add('hide');
 $('mapOk').onclick=()=>{const T=mapTmp;if(!T.a||!T.b)return alert('حدّد النقطتين: من وإلى');
   if(T.an&&T.an!=='…')$('fFrom').value=T.an;if(T.bn&&T.bn!=='…')$('fTo').value=T.bn;
-  mapSel={a:T.a,b:T.b,km:T.km||0};
+  mapSel={a:T.a,b:T.b,km:T.km||0,min:T.min||0,est:T.est};
   if($('mapDef').checked){const sn=$('fSender').value;if(sn){D.sloc[sn]={n:($('fFrom').value||'').trim(),ll:T.a};save();$('mapDef').checked=false}}
   $('mapM').classList.add('hide');routeHint()};
+$('mzIn').onclick=()=>MAP&&MAP.zoomIn();$('mzOut').onclick=()=>MAP&&MAP.zoomOut();
 $('mapMe').onclick=()=>{if(!MAP)return;if(!navigator.geolocation)return alert('الموقع غير متاح');
-  navigator.geolocation.getCurrentPosition(q=>{const ll={lat:q.coords.latitude,lng:q.coords.longitude};MAP.setView(ll,15);setPt(mapMode,ll)},()=>alert('اسمح بالوصول للموقع من إعدادات المتصفح'),{enableHighAccuracy:true,timeout:10000})};
-$('mapGo').onclick=async()=>{const q=$('mapQ').value.trim();if(!q||!MAP)return;
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ar&countrycodes=sa&q='+encodeURIComponent(q));const j=await r.json();
-    if(!j[0])return alert('ما لقيت نتيجة');const ll={lat:+j[0].lat,lng:+j[0].lon};MAP.setView(ll,15);setPt(mapMode,ll)}catch(e){alert('تعذّر البحث، تأكد من الإنترنت')}};
+  navigator.geolocation.getCurrentPosition(q=>{const ll={lat:q.coords.latitude,lng:q.coords.longitude};if(UL)MAP.removeLayer(UL);
+    UL=L.layerGroup([L.circle(ll,{radius:q.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.12}),L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1})]).addTo(MAP);
+    MAP.setView(ll,15);setPt(mapMode,ll)},()=>alert('اسمح بالوصول للموقع من إعدادات المتصفح'),{enableHighAccuracy:true,timeout:10000})};
+const nom=q=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ar&countrycodes=sa&q='+encodeURIComponent(q)).then(r=>r.json());
+function pick(j){const ll={lat:+j.lat,lng:+j.lon};$('sugg').classList.add('hide');MAP.setView(ll,15);setPt(mapMode,ll)}
+$('mapQ').addEventListener('input',()=>{clearTimeout(sgT);const q=$('mapQ').value.trim();if(q.length<3||!MAP||parseLoc(q)){$('sugg').classList.add('hide');return}
+  sgT=setTimeout(async()=>{try{const js=await nom(q);$('sugg')._r=js;$('sugg').innerHTML=js.map((j,i)=>`<div class="sg2" data-pk="${i}">📍 ${esc((j.display_name||'').split('،').slice(0,3).join('،'))}</div>`).join('');$('sugg').classList.toggle('hide',!js.length)}catch(e){}},450)});
+$('sugg').addEventListener('click',e=>{const t=e.target.closest('[data-pk]');if(t)pick($('sugg')._r[t.dataset.pk])});
+$('mapGo').onclick=async()=>{const q=$('mapQ').value.trim();if(!q||!MAP)return;const l0=parseLoc(q);if(l0)return pick({lat:l0[0],lon:l0[1]});
+  try{const js=await nom(q);if(!js[0])return alert('ما لقيت نتيجة');pick(js[0])}catch(e){alert('تعذّر البحث، تأكد من الإنترنت')}};
 $('mapQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('mapGo').click()});
 let curTab='home',locFor=null,locLL=null;
 function closeAdd(){$('t-add').classList.add('hide');$('fab').classList.toggle('hide',curTab==='more')}
@@ -594,6 +623,7 @@ $('saveLoc').onclick=()=>{const n=$('fSender').value,nm=$('fFrom').value.trim();
   const old=D.sloc[n]||{};D.sloc[n]={n:nm||old.n||'',ll:mapSel.a||old.ll||null};save();render();
   alert('تم حفظ «'+(D.sloc[n].n||'الموقع')+'» كموقع افتراضي لـ '+n+(D.sloc[n].ll?'':' (اسم المنطقة فقط، ويمكنك إضافة الموقع من تبويب المرسلون)'))};
 $('prReset').onclick=()=>{D.price={v:2,base:10,km:2,free:0,min:11,pct:20,round:1};save();render();alert('تمت استعادة التسعيرة الافتراضية: فتح 10 · كيلو 2 · حد أدنى 11')};
+let HV={rep:false,ord:true};try{Object.assign(HV,JSON.parse(localStorage.getItem('delivery_hv')||'{}'))}catch(e){}
 let CM='line',payFor=null,payMeth='تحويل';try{CM=localStorage.getItem('delivery_cm')||'line';if(CM==='bars')CM='line'}catch(e){}
 function openPay(n,full){payFor=n;payMeth='تحويل';document.querySelectorAll('[data-pm]').forEach(x=>x.classList.toggle('on',x.dataset.pm==='تحويل'));
   const b=bal(n);$('pmT').textContent=(b<0?'استلام من ':'تسديد لـ ')+n;$('pmB').textContent='الرصيد الحالي: '+fmt(Math.abs(b))+(b<0?' (عليه لي)':' (له)');
