@@ -1,0 +1,21 @@
+{
+  "name": "دفتر التوصيل",
+  "short_name": "دفتر التوصيل",
+  "description": "تطبيق إدارة وتقييد طلبات التوصيل وحساب الأرباح بدون إنترنت",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5fbf6",
+  "theme_color": "#006c4c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
